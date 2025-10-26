@@ -1,0 +1,757 @@
+\documentclass[runningheads]{llncs}
+
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{subcaption}
+\usepackage{algorithm}
+\usepackage{algorithmic}
+\usepackage{float}
+\bibliography{references}
+\usepackage{csquotes}
+
+
+
+\begin{document}
+\setcounter{secnumdepth}{3}
+
+
+\title{Data-Driven Cops Management: Crime Classification and Skill Matching with Clustering and Generative AI}
+
+\author{Santanu Roy\inst{1}\orcidID{0000-0002-1868-5488} \and
+Sreedatri Das\inst{2} \and
+Megh Deb\inst{3}\orcidID{0009-0002-9750-3335} \and
+Sayambar Roy Chowdhury\inst{4} \and
+Subham Mani\inst{5} \and
+Ronit Bose\inst{6} \and
+Soumya Sen\inst{7}\orcidID{0000-0002-9178-6410}}
+
+\authorrunning{DDCM}
+\titlerunning{Data Driven Cops Management}
+
+\institute{Department of Computer Science and Business Systems, Heritage Institute of Technology, Kolkata, West Bengal, India \email{santanuroy84@gmail.com}
+\and
+A. K. Choudhury School of Information Technology, University of Calcutta, Kolkata, India \email{sreedatrid@gmail.com}
+\and
+Department of Civil Engineering, Heritage Institute of Technology, Kolkata, West Bengal, India \email{iammeghdeb@gmail.com}
+\and
+Department of Computer Science and Engineering, Heritage Institute of Technology, Kolkata, West Bengal, India \email{sayambar.roychowdhury.cse27@heritageit.edu.in}
+\and
+Department of Computer Science and Business Systems, Heritage Institute of Technology, Kolkata, West Bengal, India \email{subham.mani.csbs27@heritageit.edu.in}
+\and
+Department of Computer Science and Engineering, Heritage Institute of Technology, Kolkata, West Bengal, India \email{ronit.bose.cse27@heritageit.edu.in}
+\and
+A. K. Choudhury School of Information Technology, University of Calcutta, Kolkata, India \email{iamsoumyasen@gmail.com}}
+
+\maketitle
+
+\begin{abstract}
+As Crime rate is increasing in many parts of the world whereas law enforcement agencies have limited staffing resources. This is a serious problem and can be addressed using intelligent computation techniques. This research work is focused to improve crime prediction as well as allocation of  Police (cops) as per their efficiency and nature of crime. This paper explores a hybrid approach that combines unsupervised machine learning and generative AI to address both of these issues. It is done by analyzing historical crime records, looking at when, where, and what kinds of incidents occur, along with whom they affect. Clusters are uncovered using the analytics to hint at deeper patterns beneath the surface. These groupings help to predict not just the likelihood of crimes in certain areas, but also the nature of those events. This problem definition is further improvised by integrating a Large Language Model (LLM) that can interpret natural language inputs like incident descriptions and match them with the backgrounds of available officers. This way, the system suggests more thoughtful deployments, aiming to send the right person for each job, whether that’s a case of domestic violence or a fast-moving theft. We apply this method to a real-world dataset from Los Angeles, which poses additional challenges like incomplete data on officer capabilities. Even so, by combining the insights from clustering with the interpretive power of generative AI, we generate informed, skill-sensitive deployment recommendations. This blend of data science and contextual AI offers a practical step toward smarter, more responsive policing, tailored not just to statistics, but to the people behind them.
+\keywords{Crime \and Police skillset \and Machine Learning \and GenAI \and LLM \and Clustering}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:introduction}
+
+Public safety continues to be a critical priority for governments and law enforcement agencies worldwide. However, in recent years, an alarming rise in crime rates, combined with constrained police resources, has created a significant imbalance between the scale of threats and the capacity to respond effectively. Criminal incidents now occur at such a high frequency and with such diversity in nature---ranging from property crimes to gender-based violence and cybercrimes---that conventional methods of resource deployment struggle to cope. In this context, the need for intelligent, data-driven approaches to anticipate crime patterns and optimize the deployment of law enforcement personnel has never been more urgent.
+
+Machine learning (ML)~\cite{ref12}, particularly in its unsupervised form, has shown considerable promise in modeling and predicting complex patterns in large datasets. In this research, we present an innovative ML-driven framework that analyzes historical crime data to predict the types of crimes likely to occur in different geographic areas and social contexts. By clustering crime incidents based on features such as crime category, time, location, and victim profile (e.g., gender, age), the model identifies implicit trends that can guide strategic police resource allocation. This predictive insight allows law enforcement to prepare proactively rather than reactively, which is essential in high-crime or resource-limited areas.
+
+Yet, while ML models such as clustering can reveal high-level patterns, they fall short in handling the nuance and variability inherent in real-world crime reporting and personnel assignment. To address this limitation, we introduce a generative AI (GenAI)~\cite{ref33} component that augments the ML predictions with human-like reasoning and contextual understanding. Unlike traditional ML systems that require structured data inputs, the GenAI based Large Language Models (LLMs)~\cite{ref34} are capable of interpreting unstructured natural language crime reports and cross-referencing them with structured police officer profiles (e.g., years of experience, specialization, past case history). By doing so, it generates intelligent deployment recommendations, ensuring that the officers dispatched to a scene possess the appropriate skill sets and sensitivity for the situation at hand, whether that means addressing a domestic violence case, managing a robbery in progress, or de-escalating a youth-related disturbance.
+
+This two-tiered approach, leveraging ML for pattern recognition and GenAI for contextual decision-making, aims to bridge the gap between data analytics and practical field operations. We apply our framework to the Los Angeles crime dataset, which presents the added challenge of lacking explicit labels for officer skillsets. Through unsupervised clustering, we derive latent groupings of incidents that imply specific response requirements. The GenAI model then processes this insight to propose precise officer-crime matches, accounting for factors such as crime severity, victim needs, and neighborhood characteristics.
+
+Ultimately, the goal of this research is to enhance public safety by equipping law enforcement agencies with intelligent tools for predictive policing and skill-based deployment. By ensuring that the right officers are assigned to the right incidents, our system not only improves operational efficiency but also increases community trust and victim cooperation. It reduces the risk of inappropriate or ineffective responses, streamlines workload distribution, and helps cultivate a safer, more responsive urban environment. The integration of machine learning and generative AI thus represents a forward-looking paradigm for public safety in the age of intelligent automation.
+
+Section 2 provides a review of related research, while Section 3 outlines the problem statement and the contributions of this work. The proposed methodology is detailed in Section 4. Section 5, details the LLM Architecture \& Workflow. Section 6 presents Experimental Results and discussion, covers the preparation of the benchmark dataset, presents experimental results, and compares them with existing state-of-the-art methods. Finally, Section 7 concludes the paper and discusses potential directions for future work.
+
+Section~\ref{sec:related} provides a review of related research, while Section~\ref{sec:problem} outlines the problem statement and the contributions of this work. The proposed methodology is detailed in Section~\ref{sec:methodology}. Section~\ref{sec:llm}, titled Materials and methods for Experimental Evaluation, covers the preparation of the benchmark dataset, presents experimental results, and compares them with existing state-of-the-art methods. Finally, Section~\ref{sec:conclusion} concludes the paper and discusses potential directions for future work.
+
+\section{Related Work}
+\label{sec:related}
+
+While there is limited research that explicitly merges machine learning techniques and generative AI models to forecast or determine police skill requirements based on detailed crime narratives---such as type, victim's gender, or location---there have been various studies aimed at forecasting crime rates and identifying high-crime areas. A range of machine learning~\cite{ref18} and deep learning methods~\cite{ref12} have been utilized, with clustering being one of the prominent techniques applied across several contexts. 
+
+For instance, the study in~\cite{ref1} utilizes k-means clustering alongside a semi-supervised approach to mine data and accelerate crime pattern detection and resolution. Similarly, in~\cite{ref2}, a combination of Association Rule Mining using the Apriori algorithm and k-means clustering is employed to uncover trends and associations, aiming to support investigators in tasks such as suspect identification, criminal network mapping, and uncovering causal patterns.
+
+Another study~\cite{ref3} organizes crimes into clusters before applying classification techniques, focusing on how crime occurrence frequency changes over time. It employs data mining methods like clustering and classification to analyze crime reports collected in England and Wales between 1990 and 2011, incorporating Genetic Algorithms (GA) for further optimization. In~\cite{ref5}, researchers used a hierarchical graph-based clustering framework to uncover deep associations among named entities in texts about crimes against women in India.
+
+A separate investigation~\cite{ref4} centered on forecasting theft crimes through regression analysis, integrating demographic, crime, and meteorological data. This regression system includes Long Short-Term Memory (LSTM) networks and Spatio-Temporal Graph Convolutional Networks (ST-GCN), enabling it to capture both time-based and geographical correlations in the data, while factoring in external influences like weather.
+
+The technique introduced in~\cite{ref6} involves an ensemble stacking-based crime prediction framework (SBCPM) leveraging Support Vector Machines (SVM) for accurate forecasting. It is compared against models like J48, SMO, Naïve Bayes with bagging, and Random Forest, demonstrating a classification accuracy of 99.5\% on a limited dataset using MATLAB. In~\cite{ref7}, multiple machine learning models such as logistic regression, SVM, Naïve Bayes, k-nearest neighbors (KNN), decision trees, multilayer perceptron (MLP), Random Forest, and eXtreme Gradient Boosting (XGBoost), along with time series models like LSTM and ARIMA, were deployed to model crime data. The ARIMA model, in particular, enhanced forecasting by capturing time-based crime patterns. XGBoost provided the highest accuracy on data from Chicago, whereas KNN led on the Los Angeles dataset.
+
+Clustering strategies were the focus in~\cite{ref8}, where several methods---K-means, Hierarchical, PAM, and Mean Shift---were assessed to detect high-crime zones, with the Mean Shift approach yielding superior results. Meanwhile,~\cite{ref9} introduces a system that estimates the most likely offender based on input variables. It employs the Naïve Bayes classifier, which processes three inputs per iteration---two constants (crime intensity and type) and one variable (gender, age, region, motive, method, or modus operandi)---to compute the probability distribution of each scenario.
+
+Fuzzy clustering methods have also been adopted; in~\cite{ref10}, the Fuzzy C-means algorithm groups crimes into clusters, aiding in the identification of crime-prone areas. However, its utility is restricted to analysis rather than prediction.
+
+The integration of newer generative AI (GenAI) technologies into crime analysis remains minimal~\cite{ref22}. One work~\cite{ref22} applies GenAI to detect online fraud. In~\cite{ref20}, a large language model (LLM)-based framework is proposed to address financial crimes, while another study~\cite{ref19} investigates the capabilities of advanced LLMs like BART, GPT-3, and GPT-4 in the context of crime analytics on datasets from Los Angeles and San Francisco. Using approaches such as zero-shot and few-shot prompting as well as fine-tuning, the study evaluates their performance in predictive policing. Nevertheless, this research does not integrate traditional ML with GenAI to tailor police deployment strategies based on crime characteristics.
+
+\section{Problem Statement and Contributions}
+\label{sec:problem}
+
+Despite growing interest in data-driven policing strategies, a critical gap remains in integrating machine learning and generative AI for skill-based police deployment. Prior research has largely focused on crime rate forecasting and hotspot analysis, often emphasizing geographic or temporal trends. However, these approaches tend to overlook the complexities involved in aligning officer capabilities with the nuanced demands of specific criminal incidents. Existing deployment models predominantly rely on static factors such as personnel availability and geographic proximity, offering limited adaptability to diverse crime contexts.
+
+Moreover, while large language models (LLMs) have demonstrated effectiveness in domains such as finance, healthcare, legal analytics, and agriculture, their application within the domain of smart policing remains underexplored. In particular, the potential of generative AI to enhance operational decision-making through natural language understanding and skill-context matching has not been adequately investigated in the crime data analysis and accordingly cops deployment.
+
+This study addresses these gaps by proposing a novel, multi-faceted approach to intelligent police resource allocation based on fine-grained crime data, including crime category, victim gender, and locality.
+
+The key contributions of this work are as follows:
+
+\begin{itemize}
+\item \textbf{Granular Crime Profiling through Sequential Clustering:} We develop an unsupervised machine learning framework that constructs interpretable crime profiles using clustering techniques. A novel sequential (or ``ordered'') clustering method is introduced, wherein input features are incorporated iteratively rather than simultaneously. At each step, intermediate clusters are refined by integrating additional features, leading to progressively enriched groupings. This approach yields improved accuracy and interpretability compared to conventional clustering algorithms, as demonstrated by experimental evaluation.
+
+\item \textbf{Skill Prediction for Officer Deployment:} Building on the clustered crime profiles, the model predicts the specific skills required for effective incident response. This enables a shift from generic or availability-based deployment toward a more strategic, context-aware assignment of officers.
+
+\item \textbf{Generative AI for Natural Language Understanding and Skill Matching:} To further enhance operational utility, a generative AI model is introduced. This model interprets crime narratives described in natural language (e.g., victim reports), cross-references structured officer skill profiles, and provides justifiable recommendations for officer assignment. This layer of contextual reasoning extends beyond statistical clustering, offering a dynamic and interpretable decision support system.
+\end{itemize}
+
+\section{Proposed Methodology}
+\label{sec:methodology}
+
+Figure~\ref{fig:overview} illustrates a schematic overview of the proposed hybrid framework, which integrates a clustering algorithm for crime categorization with a Generative AI component, specifically, the Gemini 2.0 Flash LLM to facilitate the assignment of police personnel based on skill sets tailored to distinct crime types.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig1.png}
+\caption{Summarized schematic diagram of the proposed methodology}
+\label{fig:overview}
+\end{figure}
+
+The proposed ordered clustering-based model initiates the process by analyzing granular crime data to categorize incidents into nine distinct classes. These categories are derived from patterns observed in variables such as crime type, victim demographics, and geographic locality. By organizing crime instances into these well-defined clusters, the model establishes a foundation for strategic police deployment. Each cluster represents a recurring profile of criminal activity, enabling the identification of the specific skill sets required to address the challenges associated with that category. Consequently, officers can be trained or selected based on these skill profiles and strategically assigned to locations where their expertise aligns with the dominant crime types in that area, thereby enhancing the effectiveness and responsiveness of law enforcement.
+
+After data preprocessing, features like crime type, victim gender, locality, time of the day are sent as input to the clustering model for traditional approach and in orderly manner for ordered clustering approach. By applying various clustering algorithms~\cite{ref16} and comparing their Silhouette scores~\cite{ref12} and Davies--Bouldin scores~\cite{ref23}, it is observed that DBSCAN algorithm~\cite{ref11} is the best possible algorithm for this Los Angeles crime dataset. The output clusters are then categorized into nine different cluster categories, which help in identifying which type of crime is happening in which type of locality targeting which gender of the victim. Now depending upon these categories, the required skills of the police officials is mapped to those locations with high rate of crimes, based on the GenAI based Gemini 2.0 Flash LLM~\cite{ref24}. 
+
+Figure~\ref{fig:overview} illustrates a schematic overview of the proposed hybrid framework, which integrates a clustering algorithm for crime categorization with a Generative AI component, specifically, the Gemini 2.0 Flash LLM to facilitate the assignment of police personnel based on skill sets tailored to distinct crime types.
+
+The proposed clustering-based model initiates the process by analyzing granular crime data to categorize incidents into nine distinct classes. These categories are derived from patterns observed in variables such as crime type, victim demographics, and geographic locality. By organizing crime instances into these well-defined clusters, the model establishes a foundation for strategic police deployment. Each cluster represents a recurring profile of criminal activity, enabling the identification of the specific skill sets required to address the challenges associated with that category. Consequently, officers can be trained or selected based on these skill profiles and strategically assigned to locations where their expertise aligns with the dominant crime types in that area, thereby enhancing the effectiveness and responsiveness of law enforcement.
+
+To augment the decision-making process and overcome the limitations of purely statistical methods, a generative AI model is incorporated into the framework. This model is capable of interpreting unstructured crime narratives, such as victim statements or incident descriptions provided in natural language. Leveraging the capabilities of the Gemini 2.0 Flash large language model (LLM), the system extracts semantic information from these narratives and maps them onto structured officer skill profiles. Through this integration, the model generates context-aware, explainable recommendations for officer deployment. It not only considers the type of crime but also the subtleties in how the crime is described, allowing for a more nuanced and tailored assignment of police personnel.
+
+A comprehensive breakdown of the generative AI model's methodology, along with its interaction with the clustering component, is presented in Figure~\ref{fig:detailed}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=1.0\textwidth]{fig2.jpeg}
+\caption{Detailed schematic diagram of the proposed methodology}
+\label{fig:detailed}
+\end{figure}
+
+Figure~\ref{fig:detailed} outlines each functional element of the system---from natural language input parsing and semantic representation, to skill-profile matching and final recommendation output. The generative component acts as an intelligent layer that complements the initial clustering by adapting to real-world variability in crime reporting. Together, the clustering and GenAI modules form a hybrid decision-support system that balances data-driven categorization with flexible, context-sensitive reasoning, ultimately enhancing the precision and transparency of police force deployment.
+
+\subsection{Clustering Approaches}
+
+The proposed methodology uses clustering techniques to predict the skills needed by police officers based on factors such as crime type, location, and gender. It employs two different types of clustering algorithms: unordered clustering and ordered clustering. In the unordered clustering method, current state-of-the-art algorithms are used. However, the proposed ordered method shows better accuracy in comparison. Here's an overview of both methods:
+
+\subsubsection{Unordered Clustering}
+All the features are taken as input to the clustering model. For the clustering techniques algorithms like K-means~\cite{ref11}, DBSCAN~\cite{ref11}, Hierarchical Agglomerative~\cite{ref12}, HDBSCAN~\cite{ref13} and Optics clustering~\cite{ref14} are used to identify which is best suited for this dataset. The silhouette score is used to identify which clustering algorithm is possibly the best suited for the given dataset.
+
+\subsubsection{Proposed Ordered Clustering Approach}
+To overcome the poor Silhouette Scores~\cite{ref12}, which is obtained by following the traditional clustering approach, a novel technique is followed by clustering the features in a step by step order. So, instead of taking all the features together as input for the clustering model, the features are taking in order as input and then after clustering, the resultant cluster is sent as an input along with a new feature to the clustering model, this step is repeated until all the features are taken as input. The final resultant cluster is then used to calculate the Silhouette Scores. The flow diagram of the ordered clustering is indicated in Figure~\ref{fig:ordered}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{fig3.png}
+\caption{Flow diagram of the proposed ordered clustering approach}
+\label{fig:ordered}
+\end{figure}
+
+\subsection{Generative AI Integration for Intelligent Officer Assignment}
+
+To further enhance the crime-response model beyond clustering, we have integrated a Generative AI module utilizing Google's Gemini 2.0 Flash. This large language model (LLM) is employed not only to analyze crime types but also to dynamically search and evaluate a MongoDB~\cite{ref25} database that stores structured officer profiles, including their skills and experiences.
+
+The system architecture follows a hybrid approach: MongoDB stores structured officer information, while Gemini 2.0 Flash serves as a flexible reasoning engine. Upon receiving a crime description, the system converts structured officer data into descriptive natural language (structured-to-natural conversion)~\cite{ref12}. A composite prompt is then constructed, combining the case description, officer data, and assignment instructions, enabling Gemini to make informed decisions about the best officers for deployment.
+
+This prompt employs few-shot learning techniques, guiding the LLM to:
+\begin{itemize}
+\item Understand the case requirements
+\item Evaluate officer profiles
+\item Estimate the number of officers needed
+\item Justify each officer's selection
+\end{itemize}
+
+After inference, the model's natural language response~\cite{ref26} is parsed using regular expressions to extract structured data, such as selected officers and reasoning. The final output includes a list of recommended officers, their skills, and explanations, offering clarity and transparency in decision-making.
+
+This approach bridges the gap between structured data systems and intelligent decision support, effectively turning Gemini into a task-specific reasoning engine.
+
+\section{LLM Architecture and Workflow}
+\label{sec:llm}
+
+Figure~\ref{fig:llm} illustrates the backend architecture of a hybrid AI system that intelligently matches police officers to user-submitted case descriptions using the Gemini 2.0 Flash large language model (LLM) and a structured MongoDB database. The system is activated via either a GET or POST request~\cite{ref27}. While the GET request provides API usage instructions, the POST request---targeting the match-officer endpoint---requires a JSON payload~\cite{ref28} containing a text description of the case. This input undergoes validation to ensure it exceeds a 20-character minimum, a threshold necessary for the LLM to extract sufficient semantic context for accurate officer matching.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig4.png}
+\caption{Flow diagram of the LLM model based officer matching procedure}
+\label{fig:llm}
+\end{figure}
+
+Upon successful validation, officer profiles are retrieved from the MongoDB database, which likely includes details such as name, specialization, rank, and work history. These profiles are combined with the user's case description into a structured prompt, crafted to provide Gemini 2.0 Flash with relevant context for matching. The LLM processes the prompt and returns recommended officer profiles along with rationale based on skill alignment, domain expertise, and contextual suitability. This output is then checked against a predefined structure to ensure consistency and completeness.
+
+If valid, the system matches the recommended officer names with corresponding records in MongoDB to retrieve full profile details, ensuring data integrity and minimizing hallucinations. The final response, enriched with verified data and the AI's reasoning, is returned to the client. This backend setup exemplifies a robust hybrid AI system that integrates probabilistic reasoning from LLMs with deterministic structured data querying. By employing best practices such as prompt engineering, input validation, and output regulation, the system delivers reliable and explainable recommendations suitable for critical applications like administrative triage and law enforcement deployment.
+
+\section{Experimental Results and Discussion}
+\label{sec:results}
+
+\subsection{Preprocessing and preparation of the dataset}
+
+\subsubsection{Dataset Overview}
+
+\begin{itemize}
+    \item \textbf{Dataset description:} The dataset comprises over 400,000 crime report records from Los Angeles, covering incidents from 2020 to 2024. Each record includes a unique incident identifier (\texttt{DR\_NO}), along with date and time information (\texttt{Date Rptd}, \texttt{DATE OCC}, \texttt{TIME OCC}), and location details (\texttt{AREA}, \texttt{AREA NAME}, \texttt{RptDist No}, \texttt{LOCATION}, \texttt{Cross Street}, \texttt{LAT}, \texttt{LON}). Further crime-specific information is provided through fields like \texttt{Part 1-2}, \texttt{Crm Cd}, \texttt{Crm Cd Desc}, and \texttt{Mocodes}. Victim details include \texttt{Vict Age}, \texttt{Vict Sex}, and \texttt{Vict Descent}, while premise information is captured by \texttt{Premis Cd} and \texttt{Premis Desc}. Weapon details are available in \texttt{Weapon Used Cd} and \texttt{Weapon Desc}, and the crime's resolution status is recorded as \texttt{Status} and \texttt{Status Desc}. The dataset incorporates both categorical and numerical features.
+    \item \textbf{Categorical features:} \texttt{Crm Cd Desc}, \texttt{Vict Sex}, \texttt{Vict Descent}, \texttt{Premis Desc}, \texttt{Weapon Desc}, \texttt{Status}, \texttt{Status Desc}.
+    \item \textbf{Numerical features:} \texttt{TIME OCC}, \texttt{AREA}, \texttt{RptDist No}, \texttt{Part 1-2}, \texttt{Crm Cd}, \texttt{Vict Age}, \texttt{Premis Cd}, \texttt{Weapon Used Cd}, \texttt{Crm Cd 1}, \texttt{Crm Cd 2}, \texttt{Crm Cd 3}, \texttt{Crm Cd 4}, \texttt{LAT}, \texttt{LON}.
+\end{itemize}
+
+\subsubsection{Data Preprocessing}
+
+\begin{itemize}
+\item \textbf{Data Collection:} The LA crime dataset is obtained from Kaggle platform is uploaded in the given URL\footnote{\url{https://shorturl.at/7prqT}}
+\item \textbf{Data Cleaning:} Rows with more than 70\% columns are removed and inconsistencies are rectified, like addresses containing typos, etc.
+\item \textbf{Data Transformation:} Column values are standardized using StandardScaler~\cite{ref15}, while categorical columns like gender, time, and area are converted to numerical values with OneHotEncoder. New features are generated from existing data, including an ``hour'' column indicating the specific time of day and an ``area location'' column that combines the precise address of the crime location.
+\item \textbf{Data Reduction:} Given the extensive dataset spanning multiple years, it's impractical to process all the data at once, so random samples of ten thousand rows are generated for analysis. To enhance accuracy, multiple samples are created for iterative clustering. After scaling the features, the dataset still has high dimensionality, prompting the application of Principal Component Analysis (PCA) to reduce it to two principal components.
+\end{itemize}
+
+\subsubsection{Feature Engineering and Selection}
+
+During data preprocessing, unnecessary columns that are not computationally important are removed from the dataset. As a result, a sample of ten thousand rows containing only the essential features is used as input data to minimize potential errors.
+
+\textbf{Important Features:}
+\begin{itemize}
+\item \texttt{'Crm Cd'}: Numerical codes for different type of Crimes
+\item \texttt{'Premis Cd'}: Numerical codes defining the type of area where crime happened, for example: office, street, etc
+\item \texttt{'Vict Sex'}: Gender of the Victim which is further encoded to numerical column as \texttt{'gender\_encoded'}
+\item \texttt{'Hour'}: Defines the time of the day, like, early morning, night, evening, etc, which is further encoded to numerical column as \texttt{'hour\_encoded'}
+\item \texttt{'AREA\_LOCATION'}: Contains the exact location where the crime happened, it is obtained by merging different columns related to area, pin code and location.
+\end{itemize}
+
+\subsubsection{Creation of the synthetic dataset for LLM based police recommendation}
+
+To create a synthetic dataset of Los Angeles police personnel, a structured format was designed to resemble a real-world law enforcement database. Key fields---such as sl\_no, name, age, short\_description, specialist, and experience---were defined to ensure consistency, realism, and utility. Each officer was assigned a unique sl\_no for indexing, and names were generated using common American names to create plausible identities. Ages ranged from 28 to 55 to reflect a realistic workforce distribution.
+
+Each officer profile included a short\_description summarizing expertise or accomplishments, adding depth for applications like dashboards or assignment systems. The specialist field identified the officer's domain of expertise (e.g., fraud, homicide), enabling filtering by skill area. Experience was expressed in years and correlated with age to maintain logical consistency.
+
+The dataset was manually crafted to be realistic, logically coherent, and usable across various scenarios such as UI development, search/filter testing, and AI model training. It follows a format compatible with MongoDB collections or JSON APIs, supporting flexible operations like filtering, searching, and categorization. Key stages includes -
+
+\begin{enumerate}
+    \item Identification of key configurational parameters.
+    \item Classification and structuring of parameters into a JSON schema.
+    \item Creation and validation of a sample test case.
+    \item Utilization of LLM for realistic synthetic data generation.
+    \item Protection of the original dataset under administrative security.
+    \item Production of a mirror synthetic dataset preserving the template integrity.
+    \item Continuous refinement of data attributes to enhance the representational quality of synthetic entries.
+    \item Final review and consistency check to ensure structural alignment with the intended dataset schema.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{DATASET.png}
+\caption{Flow diagram for creating synthetic database}
+\label{fig:dataset}
+\end{figure}
+
+The Police\_details\_skillset dataset is available at this url\footnote{\url{https://shorturl.at/Fodpu}}.
+
+\subsection{Software and Hardware}
+
+The coding has been done using Python (version-3.10) language in Google Colab platform. Hardware were accelerators used between these three--- T4 GPU/ CPU/TPU v2-8.
+
+The source code and experimental result sets can be found at GitHub and the GenAI based police matching module was built using:
+\begin{itemize}
+\item \textbf{Frontend:} Next.js, Tailwind CSS and Lucide Icons
+\item \textbf{Backend:} Express, MongoDB and Gemini 2.0 Flash
+\item \textbf{Tools:} Git \& GitHub, Figma and Vercel
+\end{itemize}
+
+The GenAI source code and experimental result sets can be found at GitHub.
+
+The NLP enabled crime report wise police matcher app using GenAI model is deployed at this url\footnote{\url{https://police-matcher.vercel.app}}
+
+\subsection{Exploratory Data Analysis (EDA) on the crime dataset}
+
+Exploratory Data Analysis (EDA)~\cite{ref18} was conducted to understand the underlying patterns, distributions and structure within the crime dataset. The process began with data cleaning, feature selection and scaling of variables such as gender, area, premises, location, hour and crime type. To simplify visualization and highlight groupings, Principal Component Analysis (PCA)~\cite{ref29} was applied to reduce the feature space to two principal components.
+
+\subsubsection{Visualizing missing values:}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig5.png}
+\caption{Percentage of missing entries in each column of the crime dataset}
+\label{fig:missing_entries}
+\end{figure}
+
+Figure~\ref{fig:missing_entries} shows the percentage of missing entries in each column, a common diagnostic to assess data completeness. It reveals the following:
+
+\begin{itemize}
+\item Crm Cd 4 and Crm Cd 3 -- each has 100\% missing values.
+\item Crm Cd 2 -- about 92\% missing.
+\item Cross Street, Weapon Desc, Weapon Used Cd -- roughly 60--85\% missing.
+\item MO codes, Vict Descent, Vict Sex, Premis Desc -- about 10--15\% missing.
+\end{itemize}
+
+This pattern indicates that the first two fields contain no information and can be omitted, whereas most other features are largely complete.
+
+\subsubsection{Investigation of kernel‑density curves:}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig6.png}
+\caption{Kernel-density curves for the main numeric columns in the crime dataset}
+\label{fig:kernel_density}
+\end{figure}
+
+Figure~\ref{fig:kernel_density} shows kernel-density curves~\cite{ref30} for the main numeric columns in the 2020-present LAPD crime file, giving a quick look at how each variable is distributed before modelling.
+
+\begin{itemize}
+\item TIME OCC is bimodal (morning and late-evening crime peaks).
+\item AREA and Rpt Dist No are fairly uniform, so reports come from all parts of the city.
+\item Vict Age skews young (18--35 yrs).
+\item Crime \& weapon codes have sharp spikes where certain offence types dominate.
+\item Secondary/tertiary crime codes (Crm Cd 2--4) cluster near 1000, confirming they are mostly empty.
+\item Latitude/Longitude peaks sit around 34°N, -118°W, matching L.A. boundaries.
+\end{itemize}
+
+\subsubsection{Visualization of wise frequency of crimes according to Time of the day:}
+
+As seen in Figure~\ref{fig:crimes_by_time}, incidents were grouped into six daily periods using the offence time field. Crime peaks in the evening, followed by afternoon and morning. Early morning and late-night windows record the fewest incidents, indicating patrol demand rises steadily through the day and drops after midnight.
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig7.png}
+\caption{No. crimes by Time of the day mapping in the crime dataset}
+\label{fig:crimes_by_time}
+\end{figure}
+
+\newpage
+\subsubsection{Investigation of top crime codes:}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig8.png}
+\caption{Top 15 crime codes in the crime dataset}
+\label{fig:top_crime_codes}
+\end{figure}
+
+According to Figure~\ref{fig:top_crime_codes}, Code 624 (petty theft from vehicle) tops the list, followed by 330 (burglary-from-vehicle) and 230 (assault). Property-related and theft-from-vehicle offenses dominate the top tier, highlighting vehicle crime as the leading concern in the sampled data.
+
+\subsubsection{Visualization of number of points per DBSCAN Cluster:}
+
+Clustering was performed using DBSCAN, a density-based algorithm that identifies groups of similar data points while detecting outliers. By visualizing clusters on PCA-transformed data and analyzing cluster sizes, EDA provided insights into how different features contribute to crime-related patterns, setting the stage for more detailed interpretation in the following graphs.
+
+\newpage
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig9.png}
+\caption{Number of points per DBSCAN cluster}
+\label{fig:dbscan_clusters}
+\end{figure}
+
+Figure~\ref{fig:dbscan_clusters} suggests that using the full feature set, DBSCAN identified 55 clusters with highly imbalanced sizes---several large clusters (600+ points) and many small ones ($<100$ points). The presence of a few dominant clusters suggests dense behavioral patterns in certain areas or times, while long-tail micro-clusters and some noise indicate less common crime or demographic combinations.
+
+\subsubsection{Distribution of Principal Component 1 \& 2}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig10.png}
+\caption{Distribution of Principal Component 1 \& 2}
+\label{fig:pca_distribution}
+\end{figure}
+
+\subsubsection*{Distribution of Principal Component 1}
+
+\begin{itemize}
+    \item \textbf{Shape \& Spread:} The histogram of PC-1 scores is roughly bell-shaped but not perfectly Gaussian—there is a slight right skew with a longer tail extending toward positive values (up to approximately $+2.5$).
+    
+    \item \textbf{Multi-modality:} The overlaid KDE shows two modest peaks: one around $-0.5$ and another near $+0.5$, suggesting that PC-1 may be capturing two dominant patterns (e.g., two broad clusters of crime profiles).
+    
+    \item \textbf{Center \& Variability:} Most scores lie between $-1.5$ and $+1.5$, with a median close to zero. The bulk of observations (approximately $75\%$) fall in this central band, indicating that PC-1 effectively concentrates the majority of variance within a moderate range.
+\end{itemize}
+
+\subsubsection*{Distribution of Principal Component 2}
+
+\begin{itemize}
+    \item \textbf{Shape \& Spread:} PC-2 also shows an approximately symmetric, slightly platykurtic distribution (i.e., flatter peak than a normal curve), spanning roughly from $-2.5$ to $+2.5$.
+    
+    \item \textbf{Multi-modality:} The KDE hints at three subtle peaks (around $-1.0$, $0.0$, and $+1.0$), suggesting the presence of at least three subgroups in the data when projected onto PC-2.
+    
+    \item \textbf{Center \& Variability:} Like PC-1, the center is near zero, and about $80\%$ of scores lie between $-1.5$ and $+1.5$. This concentration confirms that PC-2 captures the next largest share of variance after PC-1.
+\end{itemize}
+
+
+\subsection{Performance of the clustering algorithms}
+
+The silhouette score is used to identify which clustering algorithm is possibly the best suited for the given dataset. From these silhouette scores it is observed that the Silhouette Score of K-means and Hierarchical Agglomerative Algorithm is the highest as it is 0.67. But in the later section another approach called Ordered Clustering is used as an attempt to check if the Silhouette Scores can be improved from 0.6. It is observed that, the scores have improved a lot and DBSCAN algorithm is found to be the most suitable clustering algorithm for this LA dataset with a score of 0.84.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig11.png}
+\caption{Comparison of Silhouette scores- Traditional vs Ordered clustering}
+\label{fig:silhouette_comparison}
+\end{figure}
+
+\textbf{Explanation of the performance:} As depicted in Figure~\ref{fig:silhouette_comparison}, the DBSCAN algorithm~\cite{ref11} achieved the highest silhouette score of 0.84 for the LA dataset, indicating its effectiveness in clustering. Several reasons may explain why DBSCAN outperformed K-means and Hierarchical Agglomerative algorithms, which had a score of 0.67. DBSCAN~\cite{ref11} groups data points based on density, allowing it to identify clusters of varying shapes and sizes. This is particularly beneficial for datasets with irregular distributions.
+
+DBSCAN explicitly identifies noise and outliers, which can enhance the overall clustering quality and result in a higher silhouette score by ensuring that only relevant data points contribute to cluster formation.
+
+\textbf{No Need for Predefined Cluster Count:} Unlike K-means, which requires the number of clusters to be specified in advance, DBSCAN dynamically determines the number of clusters based on the data's density. This adaptability can lead to more accurate clustering.
+
+\textbf{Observation:} With the help of DBSCAN clustering technique, a total of nine cluster categories are found. Each cluster category contains unique number of crimes based on the several factors like the places where it happened, its victim gender, locality type and at what time of the day it happened. These cluster categories further helped to identify the need for specific skills that will be required in the police officials who are needed to be deployed in such areas in order to prevent or at least reduce the rate of crimes.
+
+\textbf{Cluster Categories:}
+
+\begin{itemize}
+\item Burglary and theft (mostly from vehicle, theft grand), shoplifting, theft of identity, pickpocket
+\item Vehicle stolen (like bike, car, etc.)
+\item Arson, Assault (Battery, Child abuse, on partner), Bunco, unauthorized comp access,
+\item Battery, indecent exposure
+\item Crime against child and sex crimes
+\item Aggravated assault(with deadly weapon/on police), robbery, firing, child abuse
+\item Kidnapping (also child), threat, lewd, miscellaneous (violation of order)
+\item Rape, homicide
+\item Bomb scare, firing, lewd, vandalism, brandish weapon (stalking)
+\end{itemize}
+
+\newpage
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig12.png}
+\caption{WACC Score vs Number of clusters}
+\label{fig:wacc_score}
+\end{figure}
+
+In Figure~\ref{fig:wacc_score} it is seen that all methods achieve their first major WACC peak~\cite{ref31} at 4 clusters, reinforcing that four groupings capture significant structure in the crime data. Beyond k=6, Agglomerative and KMeans steadily improve cohesion, while Spectral and GMM require k$\geq$8 to recover compactness.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig13.png}
+\caption{Davies--Bouldin scores for different clustering algorithms}
+\label{fig:davies_bouldin}
+\end{figure}
+
+DBSCAN achieves the lowest Davies--Bouldin~\cite{ref23} score (in Figure~\ref{fig:davies_bouldin}), signaling the tightest, most isolated clusters. Hierarchical (Agglomerative) and mixture-based (GMM) methods yield the highest DBI, suggesting more overlap and less separation.
+
+\subsection{Analysis of the clustering results}
+
+Based on the different categories of clusters, the type of police officers are required in the following areas exhibiting the following mentioned skills which is required for their deployments in those areas. In this section we have discussed only three cluster categories. Detailed analysis can be found at this url\footnote{\url{https://shorturl.at/9tzck}}.
+
+\textbf{Cluster Category 1: Burglary and theft (mostly from vehicle, theft grand), shoplifting, theft of identity, pickpocket}
+
+\begin{itemize}
+    \item \textbf{Premises:} Mainly Street, Complex/Apartment, less crowded area, Parking lot, Garage
+
+\item \textbf{Areas:}
+\begin{itemize}
+    \item \textbf{N Hollywood:} This area shows high rates of burglary and theft from vehicles. Officers posted here should have: Strong observation skills, Knowledge of theft laws and arrest procedures, Physical fitness for potential pursuits, Computer skills for analyzing theft patterns
+    \item \textbf{Central:} With high rates of burglary and theft, as well as pick pocketing, officers here need: Keen observation skills, Knowledge of crowd dynamics (for pick pocketing prevention), Familiarity with retail theft laws and loss prevention techniques, Data analysis skills to recognize patterns
+    \item \textbf{Hollywood:} High rates of theft and burglary suggest officers should have: Strong investigative skills, Knowledge of search warrant procedures, Physical fitness for potential foot pursuits, Understanding of identity theft laws
+    \item \textbf{Northeast:} With elevated rates of burglary and theft, officers should possess: Computer knowledge for analyzing digital evidence, Critical thinking skills for complex investigations, Understanding of financial forensics for tracing fraudulent transactions
+    \item \textbf{Olympic:} High rates of burglary and theft from vehicles indicate a need for officers with: Expertise in vehicle-related crime investigation, Knowledge of digital evidence collection (e.g., from car computers), Skills in analyzing patterns of vehicle-related thefts
+\end{itemize}
+
+For all these areas, officers should have a strong foundation in general theft laws, arrest procedures, and cyber security basics due to the prevalence of identity theft across multiple locations.
+\end{itemize}
+
+\textbf{Cluster Category 2: Vehicle stolen (like bike, car, etc.)}
+
+\begin{itemize}
+    \item \textbf{Premise:} Garage, carport, residential area (multi), street, parking, single, yard, underground parking/building, sidewalk, porch.
+    \item \textbf{Areas:}
+    \begin{itemize}
+        \item \textbf{Pacific:} This area shows the highest rate of vehicle theft. Officers posted here should have: Exceptional driving skills (both two-wheeler and four-wheeler), Proficiency in operating CCTV and ANPR systems, In-depth knowledge of automobiles, Strong digital forensics skills
+        \item \textbf{West LA:} Also showing a high rate of vehicle theft, officers here need: Advanced driving and pursuit skills, Expertise in ANPR technology, Strong analytical skills for identifying theft patterns, Knowledge of motor vehicle laws
+        \item \textbf{Hollywood:} With a significant vehicle theft rate, officers should possess: Solid driving skills, especially in urban environments, Proficiency in CCTV operation and analysis, Knowledge of emergency driving techniques, Skills in network analysis to identify criminal networks
+        \item \textbf{Central and N Hollywood:} Both areas show moderate levels of vehicle theft. Officers here should have: Good all-round driving skills, Familiarity with ANPR systems, Basic digital forensics capabilities, Understanding of local motor vehicle laws
+        \item \textbf{Southwest:} While showing lower rates, the presence of vehicle theft suggests officers should still have: Competent driving skills, Basic CCTV and ANPR operation knowledge, Familiarity with automobile mechanics, Understanding of vehicle theft investigation techniques
+    \end{itemize}
+
+For all these areas, officers should have a strong foundation in motor vehicle laws, basic digital forensics, and the ability to operate CCTV and ANPR systems.
+\end{itemize}
+
+\textbf{Cluster Category 3: Arson, Assault (Battery, Child abuse, on partner), Bunco, unauthorized comp access}
+
+\begin{itemize}
+    \item \textbf{Premises} includes, Child abuse: Less crowded areas, residential societies and apartments. Area wise crime type distribution for cluster-3 is depicted in Figure~\ref{fig:cluster3_distribution}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig14.png}
+\caption{Area wise crime type distribution for cluster-3}
+\label{fig:cluster3_distribution}
+\end{figure}
+
+\subsection{Generative AI Approach to Find the Best Probable Team}
+
+After getting all the mentioned clusters of crime, the police department needs more clarity and automation from their big database. Generative AI models can be helpful in this scenario, where Gemini 2.0 Flash is chosen in this case due to its output broadness and efficiency as well as big knowledge base.
+
+\subsubsection{Analysis of Prompt : }
+The prompt was designed as a structured decision-making template guiding an LLM to determine officer requirements and selections based on a given case. It included four  main components: Task Flow, Safety Rules, Response Formatting, and Placeholder Injection, ensuring controlled, safe, and consistent outputs.
+
+Performance was measured using automated and human metrics. The synthetic Po
+lice Officers database provided structured officer attributes (ID, Name, Experience, Skills, Age, Description, Gender), enabling the prompt to evaluate and match officers efficiently while maintaining administrative security. 
+\begin{equation}
+    E = 0.30A_n + 0.25F1 + 0.15F_s +0.20\frac{J}{2} + 0.10(1-h)
+\end{equation}
+where
+\begin{itemize}
+    \item Numeric Accuracy ($A_n$) = Correct number of officers suggested.
+    \item Precision (P) and Recall (R) = Correct officer name selection \& $F1 = \dfrac{2PR}{P + R}$.
+    \item Format Compliance ($F_s$) = Output follows structure.
+    \item Hallucination Rate (H) = Mentions outside listed officers.
+    \item Human Justification Score (J) = Rated 0 to 2 per response.
+\end{itemize}
+
+This formula yields an efficiency score in [0,1]. For instance, if 
+$A_n = 0.9$, $F1 = 0.82$, $F_s = 0.98$, $J = 1.6$, $H = 0.02$, then $E = 0.88$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{PROMPT.png}
+\caption{Full Analysis of the Prompt}
+\label{fig:prompt}
+\end{figure}
+
+
+\subsubsection{Backend Infrastructure : }
+We are using Mongoose Client and MongoDB as database [using no SQL database for ease of handling] and Google Generative AI [Gemini 2.0 Flash] to handle generative AI based searches. Technically the AI model is analyzing the crime type that user has entered and scraping the database’s skills field to find out the best fit police officer. Our model is dynamically allocating the number of best officers as well as best names based on the intensity of the case and cluster intensity. In the single statement it is analyzing both the database and the case to suggest the best officials. We are not able to predict the full team size required to solve the case as it is impossible to have each and all details and numbers of all rank officials including additional staffs. So, for now we are predicting the number of experts required to solve the case. As well as our agent is providing a full reasoning that why the agent is providing such officials. As well as the controller can see the full profile with skills and experience of the suggested official. 
+
+\subsubsection{Mapping of Police Officer Finder : }
+In the actual implementation, the system does not rely on officer names for processing 
+or analysis. Instead, every officer is assigned a Unique ID which serves as the core 
+identifier in the backend. This Unique ID is the element that the model analyses, stores, 
+and references during task execution. Names that appear in the user interface or output 
+layer are only mapped representations of these Unique IDs for readability and interpret
+ability purposes. 
+
+The Unique ID ensures that even if two officers share the same name, the system 
+can still differentiate them accurately. This eliminates ambiguity and enhances data in
+tegrity. The mapping between the displayed name and the backend Unique ID is main
+tained within the full stack code, ensuring that all logical and analytical operations are 
+executed using the Unique ID while names are only shown for better user accessibility. 
+
+In real-world or deployment scenarios, this Unique ID can be directly replaced by 
+an official employee identification number or the identity card number of the police 
+personnel. This approach guarantees secure, traceable, and unambiguous data handling, 
+maintaining administrative security while offering a user-friendly interface for end us
+ers.
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig15.png}
+\caption{Snapshot of the AI-Powered Police Officer Matching System}
+\label{fig:ai_system_snapshot}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig16.png}
+\caption{Snapshot of the Police recommendation based on crime report}
+\label{fig:police_recommendation}
+\end{figure}
+
+\subsection{Operations on Database to Fetch Response and Making a tally}
+
+The database querying process begins with establishing a connection to MongoDB using its official Node.js driver. The connectToDatabase function initializes the MongoClient with a URI from environment variables, connects to the server, and selects the `police' database and its `officers' collection. This collection reference is stored globally, allowing reuse across all functions without repeated reconnections.
+
+Officer data is retrieved using the getOfficers function, which performs a find operation with an empty filter to fetch all records, converting them into a JavaScript array using .toArray(). When a user submits a case via the /match-officer POST endpoint, the findBestOfficers function is invoked. It calls getOfficers, formats the results into a prompt for the Gemini AI, and extracts the AI-recommended officer names from the response.
+
+To retrieve full profiles of the recommended officers, the system uses collection.findOne with a regular expression match on the name field, accommodating minor formatting variations. This two-step process---bulk retrieval followed by precise querying---ensures efficient data handling and accurate officer matching.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{fig17.png}
+\caption{User query and corresponding output of the Police officer details}
+\label{fig:user_query_output_a}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth, height=5cm]{fig18.png}
+\caption{User query and corresponding output of the Police officer details}
+\label{fig:user_query_output_b}
+\end{figure}
+
+\section{Performance Comparison}
+To assess the efficiency and quality of the final officer profiles generated, several quantitative metrics were employed. Each metric measures a distinct performance aspect of the system.
+
+\begin{enumerate}
+    \item Numeric Accuracy $= A_n = \dfrac{\text{Number of correct officer count predictions}}{\text{Total number of test cases}}$
+    \item Precision $= P = \dfrac{\text{Number of correctly selected officer IDs}}{\text{Total no.\ of IDs selected by the model}}$
+    \item Recall $= R = \dfrac{\text{Number of correctly selected officer IDs}}{\text{Total number of actual officer IDs in ground truth}}$
+    \item Format Compliance $= F_s = \dfrac{\text{Number of responses following required format}}{\text{Total number of responses}}$
+    \item Hallucination Rate $= H = \dfrac{\text{Number of responses mentioning invalid officer IDs}}{\text{Total number of responses}}$
+    \item Human Justification Score $= J =$ Average expert score on a 0 to 2 scale
+    \item Aggregated Efficiency Score = 
+\end{enumerate}
+
+\[
+E = 0.30A_n + 0.25F1 + 0.15F_s + 0.20\dfrac{J}{2} + 0.10(1 - H)
+\]
+
+The average aggregated efficiency score E=0.811 {came from our test cases} indicates a strong performance level, showing that the final profiles and selection decisions are reliable, consistent, and structurally compliant. Minor improvements can further enhance precision and reduce hallucination rates for optimal operational deployment.
+
+\subsection{Performance Comparison with Baselines}
+
+The concerns regarding baseline comparison, real-world evaluation, and the use of a synthetic officer dataset are valid from an academic perspective; however, several practical and ethical constraints must be considered when developing AI systems in law enforcement contexts. First, the real police officer database is strictly confidential and protected by government regulations, and access to such data is legally prohibited due to privacy, security, and operational sensitivity. Despite this restriction, it is still possible to accurately approximate the underlying structure by predicting essential attributes such as rank, years of service, performance indicators, specialization, and deployment history. These parameters are derived from publicly known policing frameworks and standard organizational hierarchies. Therefore, the synthetic dataset is not arbitrary but carefully modelled to mirror realistic distributions, enabling the development of an agnostic and adaptable AI model that can later be fine-tuned on secure internal data during deployment. Without such a synthetic dataset, it would be impossible to prototype or validate the core logic of the ordered clustering and GenAI-based officer recommendation pipeline.
+
+Additionally, the claim that the results are merely descriptive does not reflect the system’s actual flexibility. While the chatbot interface presents detailed explanations for reviewer clarity, the model outputs can be exported in a single-line CSV format containing only essential fields such as officer name and employee ID. The extended narrative in the prototype is intentionally designed for interpretability and transparency during evaluation so stakeholders can understand why a particular officer was recommended. In production, this verbosity will be removed for efficiency, security, and compliance with operational protocols. Finally, referring to earlier observations on system performance and model selection logic, the methodology aligns with the principles used in choosing high-precision, low-latency models like Gemini 2.5 Flash. The ordered clustering and recommendation pipeline is optimized for practical deployment, and future work includes benchmarking against standard assignment heuristics and piloting the system within a controlled real-world environment as government access approvals are obtained.
+
+\subsection{Validation of \textit{Gemini 2.0 Flash} Model}
+Across all three test cases, \textbf{Gemini 2.0 Flash} consistently proves to be the most balanced and deployment-ready model because it offers an optimal trade-off between latency and confidence, which are the two most critical metrics for real-time intelligent systems. To objectively quantify performance, the following mathematical formulations are used: 
+
+\begin{equation}
+\text{Average Latency} = L_{\text{avg}} = \frac{1}{n} \sum_{i=1}^{n} L_i
+\end{equation}
+
+\begin{equation}
+\text{Average Confidence} = C_{\text{avg}} = \frac{1}{n} \sum_{i=1}^{n} C_i
+\end{equation}
+
+\begin{equation}
+\text{Utility Score} = U = \alpha \left( \frac{1}{L_{\text{avg}}} \right) + \beta (C_{\text{avg}})
+\end{equation}
+
+Here, $\alpha$ and $\beta$ represent the relative importance of latency and confidence in the target application. Models such as \textbf{Groq Compound} occasionally achieve higher confidence, but their $L_{\text{avg}}$ often exceeds 5000\,ms, causing the $\frac{1}{L_{\text{avg}}}$ term to approach zero and drastically lowering the utility score, making them unsuitable for interactive or large-scale scenarios. Conversely, lower latency models like \textbf{Llama-3.3-70b-versatile} and \textbf{openai-gpt-oss-20b} produce favorable $L_{\text{avg}}$ but their lower $C_{\text{avg}}$ reduces the confidence contribution, leading to weaker reliability in decision-making tasks. 
+
+\textbf{Gemini 2.5 Pro} maintains high confidence but its significantly higher latency reduces throughput and negatively impacts overall utility. In contrast, \textbf{Gemini 2.0 Flash} consistently satisfies $L_{\text{avg}} < 2000$\,ms and $C_{\text{avg}} \approx 0.91 - 0.97$, maximizing the utility function and demonstrating superior balance between speed and accuracy. 
+
+Additionally, the system provides users with a dropdown interface to freely select any available LLM based on their requirements, ensuring flexibility and experimentation. However, for optimal performance and production deployment, Gemini 2.5 Flash is chosen as the default model because it mathematically yields the highest utility score and empirically delivers scalable, responsive, and trustworthy AI-driven applications.
+
+On each of the following images there are two graph The left side graph denotes the Model wise latency And the right side graph include The Model Wise Confidence Score. We gave a three trial test case to test the efficiency and accuracy of the model and to compare it with other models we have plotted five based model curves these 5 models are totally free to use.
+
+
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{CASE 1.png}
+\caption{Test Case 1}
+\label{fig:case1}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{CASE 2.png}
+\caption{Test Case 2}
+\label{fig:case2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\textwidth]{CASE 3.png}
+\caption{Test Case 3}
+\label{fig:case2}
+\end{figure}
+
+\section{Conclusion and Future Scope}
+\label{sec:conclusion}
+Effectively addressing and reducing crime begins with a comprehensive understanding of its underlying patterns and contributing factors. Traditional methods of police deployment rely heavily on manual processes, often resulting in delayed responses and inefficient use of resources. This study introduces a data-driven framework that leverages unsupervised machine learning, particularly clustering, to analyze crime attributes such as type, victim demographics, locality, and time. By identifying nine distinct crime categories from the Los Angeles crime dataset, the model establishes a systematic approach to align officer skills with specific crime profiles. The use of DBSCAN, validated by Silhouette Scores, proved most effective in delineating crime clusters. These clusters are then mapped to a structured police skills table, enabling the strategic deployment of officers to high-risk areas based on their training and expertise, thereby optimizing resource allocation and enhancing law enforcement outcomes.
+
+In addition to the clustering-based skill mapping, this research incorporates a Generative AI model, Gemini 2.0 Flash, which enables intelligent interpretation of crime narratives. By integrating structured officer profiles with unstructured user-submitted case descriptions, the model generates context-aware officer recommendations along with transparent reasoning. This semantic layer adds interpretability and flexibility to the otherwise deterministic clustering process, offering a dynamic and explainable decision-support mechanism for police assignment. The demonstrated effectiveness of this hybrid system indicates a promising future for AI-assisted public safety applications, particularly in administrative triage and real-time field decision-making.
+
+Future work could expand this framework across diverse geographies and law enforcement structures to validate its generalizability and scalability~\cite{ref17}. Incorporating OLAP techniques~\cite{ref12} could further enhance analytical depth by enabling multidimensional queries based on time, location, and crime type. Additionally, the Generative AI module offers several pathways for enhancement, including support for multilingual case inputs, integration with live crime feeds for real-time response adaptation, and development of fine-tuned LLMs trained specifically on public safety and crime prevention tasks. These advancements hold the potential to transform AI into a collaborative partner in law enforcement—improving response speed, precision, and ultimately, public trust in policing systems.
+
+\section*{Conflict of Interest}
+
+\small On behalf of all authors, the corresponding author states that there is no conflict of interest.
+
+\section*{Competing Interests}
+\small The authors declare that they have no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{Funding Information}
+\small Not Applicable
+
+\section*{Author contribution}
+\begin{enumerate}
+    \item \textbf{Santanu Roy:} Conceptualization, Methodology, Visualization, Investigation, Writing – original draft.
+    \item \textbf{Sreedatri Das:} Conceptualization, Software, Data curation
+    \item \textbf{Megh Deb:} Methodology, Software, Data curation, Writing review \& editing.
+    \item \textbf{Sayambar Roy Chowdhury:} Visualization, Validation, Software, Investigation.
+    \item \textbf{Subham Mani:} Validation, Writing – review \& editing, Investigation.
+    \item \textbf{Ronit Bose:} Validation, Writing – review \& editing, Investigation.
+    \item \textbf{Soumya Sen:} Conceptualization, Methodology, Investigation, Writing – review \& editing, Supervision.
+\end{enumerate}
+
+\section*{Data Availability Statement}
+\small Data will be made available on request.
+   
+\section*{Research Involving Human and / or Animals}
+\small Not Applicable
+
+\section*{Informed Consent}
+\small Not Applicable
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1} Nath, S. V.: Crime pattern detection using data mining. In: 2006 IEEE/WIC/ACM International Conference on Web Intelligence and Intelligent Agent Technology Workshops, pp. 41--44. IEEE (2006)
+
+\bibitem{ref2} Patil, R., Kacchi, M., Gavali, P., Pimparia, K.: Crime Pattern Detection, Analysis \& Prediction using Machine Learning. International Research Journal of Engineering and Technology (IRJET) 7(6), 2035--2038 (2020)
+
+\bibitem{ref3} Kiani, R., Mahdavi, S., Keshavarzi, A.: Analysis and prediction of crimes by clustering and classification. International Journal of Advanced Research in Artificial Intelligence 4(8), 11--17 (2015)
+
+\bibitem{ref4} Han, X., Hu, X., Wu, H., Shen, B., Wu, J.: Risk prediction of theft crimes in urban communities: An integrated model of LSTM and ST-GCN. IEEE Access 8, 217222--217230 (2020)
+
+\bibitem{ref5} Das, P., Das, A. K., Nayak, J., Pelusi, D., Ding, W.: A graph based clustering approach for relation extraction from crime data. IEEE Access 7, 101269--101282 (2019)
+
+\bibitem{ref6} Kshatri, S. S., Singh, D., Narain, B., Bhatia, S., Quasim, M. T., Sinha, G. R.: An empirical analysis of machine learning algorithms for crime prediction using stacked generalization: an ensemble approach. IEEE Access 9, 67488--67500 (2021)
+
+\bibitem{ref7} Safat, W., Asghar, S., Gillani, S. A.: Empirical analysis for crime prediction and forecasting using machine learning and deep learning techniques. IEEE Access 9, 70080--70094 (2021)
+
+\bibitem{ref8} Yamuna, V., Prajna, P. B.: Crime prediction using clustering algorithms. J Emerg Technol Innov Res (JETIR) 5(10), 2349--5162 (2018)
+
+\bibitem{ref9} Sathyadevan, S., Devan, M. S., Gangadharan, S. S.: Crime analysis and prediction using data mining. In: 2014 First international conference on networks \& soft computing (ICNSC2014), pp. 406--412. IEEE (2014)
+
+\bibitem{ref10} Yamini, M. P. C.: A violent crime analysis using fuzzy c-means clustering approach. ICTACT Journal on Soft Computing 9(3), 1939--1944 (2019)
+
+\bibitem{ref11} Xu, D., Tian, Y.: A comprehensive survey of clustering algorithms. Annals of data science 2, 165--193 (2015)
+
+\bibitem{ref12} Roy, S., Cortesi, A., Sen, S.: Context-aware OLAP for textual data warehouses. International Journal of Information Management Data Insights 2(2), 100129 (2022)
+
+\bibitem{ref13} Stewart, G., Al-Khassaweneh, M.: An implementation of the HDBSCAN* clustering algorithm. Applied Sciences 12(5), 2405 (2022)
+
+\bibitem{ref14} Tang, C., Wang, H., Wang, Z., Zeng, X., Yan, H., Xiao, Y.: An improved OPTICS clustering algorithm for discovering clusters with uneven densities. Intelligent Data Analysis 25(6), 1453--1471 (2021)
+
+\bibitem{ref15} Raju, V. G., Lakshmi, K. P., Jain, V. M., Kalidindi, A., Padma, V.: Study the influence of normalization/transformation process on the accuracy of supervised classification. In: 2020 Third International Conference on Smart Systems and Inventive Technology (ICSSIT), pp. 729--735. IEEE (2020)
+
+\bibitem{ref16} Raj, S., Roy, S., Jana, S., Roy, S., Goto, T., Sen, S.: Customer Segmentation Using Credit Card Data Analysis. In: 2023 IEEE/ACIS 21st International Conference on Software Engineering Research, Management and Applications (SERA), pp. 383--388. IEEE (2023)
+
+\bibitem{ref17} Roy, S., Raj, S., Chakraborty, T., Chakrabarty, A., Cortesi, A., Sen, S.: Efficient OLAP query processing across cuboids in distributed data warehousing environment. Expert Systems with Applications 239, 122481 (2024)
+
+\bibitem{ref18} Ghosh, S., Roy, S., Sen, S.: An efficient recommendation system on e-learning platform by query lattice optimization. In: Data Management, Analytics and Innovation: Proceedings of ICDMAI 2020, Volume 1, pp. 73--86. Springer Singapore (2021)
+
+\bibitem{ref19} Nikolakopoulos, A., Evangelatos, S., Veroni, E., Chasapas, K., Gousetis, N., Apostolaras, A., et al.: Large language models in modern forensic investigations: Harnessing the power of generative artificial intelligence in crime resolution and suspect identification. In: 2024 5th International Conference in Electronic Engineering, Information Technology \& Education (EEITE), pp. 1--5. IEEE (2024)
+
+\bibitem{ref20} Kurshan, E., Mehta, D., Balch, T.: AI versus AI in Financial Crimes \& Detection: GenAI Crime Waves to Co-Evolutionary AI. In: Proceedings of the 5th ACM International Conference on AI in Finance, pp. 745--751 (2024)
+
+\bibitem{ref21} Ankalaki, S., Rajesh, A. A., Pallavi, M., Hukkeri, G. S., Jan, T., Naik, G. R.: Cyber Attack Prediction: From Traditional Machine Learning to Generative Artificial Intelligence. IEEE Access (2025)
+
+\bibitem{ref22} Papasavva, A., Johnson, S., Lowther, E., Lundrigan, S., Mariconti, E., Markovska, A., Tuptuk, N.: Application of AI-based Models for Online Fraud Detection and Analysis. arXiv preprint arXiv:2409.19022 (2024)
+
+\bibitem{ref23} Ros, F., Riad, R., Guillaume, S.: PDBI: A partitioning Davies-Bouldin index for clustering evaluation. Neurocomputing 528, 178--199 (2023)
+
+\bibitem{ref24} Narzary, S., Brahma, B., Mahilary, H., Brahma, M., Som, B., Nandi, S.: Comparative Study of Zero-Shot Cross-Lingual Transfer for Bodo POS and NER Tagging Using Gemini 2.0 Flash Thinking Experimental Model. arXiv preprint arXiv:2503.04405 (2025)
+
+\bibitem{ref25} Chauhan, A.: A review on various aspects of MongoDB databases. International Journal of Engineering Research \& Technology (IJERT) 8(05), 90--92 (2019)
+
+\bibitem{ref26} Huynh, L., McNamara, D.: GenAI-Powered Text Personalization: Natural Language Processing Validation of Adaptation Capabilities (2025)
+
+\bibitem{ref27} Lamothe, M., Guéhéneuc, Y. G., Shang, W.: A systematic review of API evolution literature. ACM Computing Surveys (CSUR) 54(8), 1--36 (2021)
+
+\bibitem{ref28} Bourhis, P., Reutter, J. L., Suárez, F., Vrgoč, D.: JSON: data model, query languages and schema specification. In: Proceedings of the 36th ACM SIGMOD-SIGACT-SIGAI symposium on principles of database systems, pp. 123--135 (2017)
+
+\bibitem{ref29} Kurita, T.: Principal component analysis (PCA). In: Computer vision: a reference guide, pp. 1013--1016. Springer International Publishing, Cham (2021)
+
+\bibitem{ref30} Chen, Y. C.: A tutorial on kernel density estimation and recent advances. Biostatistics \& Epidemiology 1(1), 161--187 (2017)
+
+\bibitem{ref31} Miller, R. A.: The weighted average cost of capital is not quite right. The Quarterly Review of Economics and Finance 49(1), 128--138 (2009)
+
+\bibitem{ref33} Feuerriegel, S., Hartmann, J., Janiesch, C., \& Zschech, P. (2024). Generative ai. Business \& Information Systems Engineering, 66(1), 111-126.
+
+\bibitem{ref34} Yao, Y., Duan, J., Xu, K., Cai, Y., Sun, Z., \& Zhang, Y. (2024). A survey on large language model (llm) security and privacy: The good, the bad, and the ugly. High-Confidence Computing, 100211.
+
+\end{thebibliography}
+
+\end{document}
